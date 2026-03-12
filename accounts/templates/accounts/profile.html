@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Profile - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">My Profile</h2>
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5>Personal Information</h5>
+                            </div>
+                        </div>
+                        {{ user_form|crispy }}
+                        
+                        <hr class="my-4">
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h5>Profile Details</h5>
+                            </div>
+                        </div>
+                        {{ profile_form|crispy }}
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'home' %}" class="btn btn-secondary w-100">Back to Home</a>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6>Your Account Type</h6>
+                        <p class="mb-0">
+                            <span class="badge badge-custom">{{ profile.get_user_type_display }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

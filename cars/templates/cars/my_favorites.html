@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Favorites - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="fas fa-heart"></i> My Favorite Cars</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for favorite in favorites %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card">
+                    <img src="{{ favorite.car.image.url }}" class="card-img-top" alt="{{ favorite.car.name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ favorite.car.year }} {{ favorite.car.brand }} {{ favorite.car.model }}</h5>
+                        <p class="card-text">${{ favorite.car.price|floatformat:2 }}</p>
+                        <p class="card-text text-muted">{{ favorite.car.location }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'cars:car_detail' favorite.car.id %}" class="btn btn-primary btn-sm flex-grow-1">View</a>
+                            <a href="{% url 'cars:toggle_favorite' favorite.car.id %}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-heart"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    You haven't added any favorite cars yet. <a href="{% url 'cars:car_list' %}">Browse cars</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if favorites.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if favorites.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ favorites.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+                {% for num in favorites.paginator.page_range %}
+                    <li class="page-item {% if favorites.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if favorites.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ favorites.next_page_number }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ car }} - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.name }}" style="height: 400px; object-fit: cover;">
+                <div class="card-body">
+                    <h2 class="card-title">{{ car.year }} {{ car.brand }} {{ car.model }}</h2>
+                    <p class="card-text text-muted">{{ car.name }}</p>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-primary">{{ car.get_condition_display }}</span>
+                        <span class="badge bg-success">Available</span>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <h4 class="text-secondary-custom">${{ car.price|floatformat:2 }}</h4>
+                        <p><strong>Location:</strong> {{ car.location }}</p>
+                        <p><strong>Year:</strong> {{ car.year }}</p>
+                        <p><strong>Condition:</strong> {{ car.get_condition_display }}</p>
+                    </div>
+
+                    <h5>Description</h5>
+                    <p>{{ car.description }}</p>
+
+                    <div class="mt-4">
+                        {% if user.is_authenticated %}
+                            {% if user == car.seller %}
+                                <a href="{% url 'cars:edit_car' car.id %}" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i> Edit Car
+                                </a>
+                                <a href="{% url 'cars:delete_car' car.id %}" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Delete Car
+                                </a>
+                            {% else %}
+                                <a href="{% url 'messaging:send_message_to_user' car.seller.id %}" class="btn btn-primary">
+                                    <i class="fas fa-message"></i> Contact Seller
+                                </a>
+                                <a href="{% url 'cars:toggle_favorite' car.id %}" class="btn btn-warning">
+                                    {% if is_favorite %}
+                                        <i class="fas fa-heart"></i> Remove from Favorites
+                                    {% else %}
+                                        <i class="far fa-heart"></i> Add to Favorites
+                                    {% endif %}
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt"></i> Login to Contact Seller
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5>Seller Information</h5>
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <p><strong>Name:</strong> {{ car.seller.get_full_name|default:car.seller.username }}</p>
+                            <p><strong>Email:</strong> {{ car.seller.email }}</p>
+                            {% if car.seller.profile.phone %}
+                                <p><strong>Phone:</strong> {{ car.seller.profile.phone }}</p>
+                            {% endif %}
+                            {% if car.seller.profile.location %}
+                                <p><strong>Location:</strong> {{ car.seller.profile.location }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Reviews Section -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Reviews</h5>
+                    
+                    {% if avg_rating %}
+                        <div class="mb-3">
+                            <p>
+                                <strong>Average Rating:</strong><br>
+                                <span class="star-rating">
+                                    {% for i in "12345" %}
+                                        {% if i <= avg_rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </span>
+                                ({{ reviews.count }} reviews)
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% if user.is_authenticated and user != car.seller %}
+                        <hr>
+                        <h6>Leave a Review</h6>
+                        <form method="post" class="mt-3">
+                            {% csrf_token %}
+                            {{ form|crispy }}
+                            <button type="submit" class="btn btn-primary w-100">Post Review</button>
+                        </form>
+                    {% endif %}
+
+                    <hr>
+
+                    {% for review in reviews %}
+                        <div class="mb-3">
+                            <strong>{{ review.reviewer.username }}</strong>
+                            <span class="star-rating">
+                                {% for i in "12345" %}
+                                    {% if i <= review.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <p class="mb-1 small text-muted">{{ review.created_at|date:"M d, Y" }}</p>
+                            <p class="mb-0">{{ review.comment }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No reviews yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Send Message - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Send Message</h2>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="receiver" class="form-label">Recipient</label>
+                            <select name="receiver" id="receiver" class="form-control" required>
+                                <option value="">Select a user...</option>
+                                {% for user in users %}
+                                    <option value="{{ user.id }}" {% if receiver.id == user.id %}selected{% endif %}>
+                                        {{ user.get_full_name|default:user.username }} ({{ user.profile.get_user_type_display }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {{ form|crispy }}
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary w-100">Send Message</button>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'messaging:inbox' %}" class="btn btn-secondary w-100">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

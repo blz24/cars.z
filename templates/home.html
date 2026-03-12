@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <h1><i class="fas fa-car"></i>Welcome to AutoConnect</h1>
+        <p>Your complete platform for cars, mechanics, and spare parts</p>
+        <div class="mt-4">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-secondary btn-lg me-3">
+                    <i class="fas fa-user-plus"></i> Register Now
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            {% else %}
+                <a href="{% url 'cars:car_list' %}" class="btn btn-secondary btn-lg me-3">
+                    <i class="fas fa-car"></i> Browse Cars
+                </a>
+                <a href="{% url 'mechanics:mechanic_list' %}" class="btn btn-light btn-lg">
+                    <i class="fas fa-wrench"></i> Find Mechanics
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="features">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose AutoConnect?</h2>
+        <div class="row">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-box">
+                    <i class="fas fa-car-side"></i>
+                    <h4>Car Listings</h4>
+                    <p>Browse thousands of cars from trusted sellers</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-box">
+                    <i class="fas fa-wrench"></i>
+                    <h4>Mechanics</h4>
+                    <p>Find verified mechanics in your area</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-box">
+                    <i class="fas fa-cogs"></i>
+                    <h4>Spare Parts</h4>
+                    <p>Get quality spare parts from trusted vendors</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-box">
+                    <i class="fas fa-message"></i>
+                    <h4>Chat System</h4>
+                    <p>Communicate directly with sellers and mechanics</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div style="background-color: #f0f9ff; padding: 60px 0;">
+    <div class="container">
+        <h2 class="text-center mb-5">Quick Actions</h2>
+        <div class="row">
+            {% if user.profile.user_type == 'seller' or user.profile.user_type == 'spare_parts_vendor' %}
+                <div class="col-md-6">
+                    <a href="{% url 'cars:add_car' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Add a Car
+                    </a>
+                </div>
+            {% endif %}
+            {% if user.profile.user_type == 'spare_parts_vendor' %}
+                <div class="col-md-6">
+                    <a href="{% url 'spareparts:add_spare_part' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Add Spare Part
+                    </a>
+                </div>
+            {% endif %}
+            {% if user.profile.user_type == 'mechanic' %}
+                <div class="col-md-6">
+                    <a href="{% url 'mechanics:add_mechanic' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> Create Mechanic Profile
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

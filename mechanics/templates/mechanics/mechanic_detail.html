@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ mechanic.garage_name }} - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    {% if mechanic.profile_image %}
+                        <img src="{{ mechanic.profile_image.url }}" class="card-img-top mb-3 rounded" alt="{{ mechanic.garage_name }}" style="max-height: 400px; object-fit: cover;">
+                    {% endif %}
+
+                    <h2 class="card-title">{{ mechanic.garage_name }}</h2>
+                    
+                    <div class="mb-3">
+                        {% if mechanic.rating %}
+                            <span class="star-rating">
+                                {% for i in "12345" %}
+                                    {% if i|add:"0" <= mechanic.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <small>({{ reviews.count }} reviews)</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <p><strong>Location:</strong> {{ mechanic.location }}</p>
+                        <p><strong>Phone:</strong> <a href="tel:{{ mechanic.phone }}">{{ mechanic.phone }}</a></p>
+                        <p><strong>Email:</strong> <a href="mailto:{{ mechanic.email }}">{{ mechanic.email }}</a></p>
+                        {% if mechanic.website %}
+                            <p><strong>Website:</strong> <a href="{{ mechanic.website }}" target="_blank">{{ mechanic.website }}</a></p>
+                        {% endif %}
+                        <p><strong>Experience:</strong> {{ mechanic.experience_years }} years</p>
+                    </div>
+
+                    <h5>Services Offered</h5>
+                    <p>{{ mechanic.services_offered }}</p>
+
+                    {% if user.is_authenticated and user != mechanic.user %}
+                        <a href="{% url 'messaging:send_message_to_user' mechanic.user.id %}" class="btn btn-primary">
+                            <i class="fas fa-message"></i> Send Message
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Reviews -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Reviews</h5>
+
+                    {% if user.is_authenticated and user != mechanic.user %}
+                        <hr>
+                        <h6>Leave a Review</h6>
+                        <form method="post" class="mt-3">
+                            {% csrf_token %}
+                            {{ form|crispy }}
+                            <button type="submit" class="btn btn-primary w-100">Post Review</button>
+                        </form>
+                    {% endif %}
+
+                    <hr>
+
+                    {% for review in reviews %}
+                        <div class="mb-3">
+                            <strong>{{ review.reviewer.username }}</strong>
+                            <span class="star-rating">
+                                {% for i in "12345" %}
+                                    {% if i|add:"0" <= review.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <p class="mb-1 small text-muted">{{ review.created_at|date:"M d, Y" }}</p>
+                            <p class="mb-0">{{ review.comment }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No reviews yet. Be the first to review!</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

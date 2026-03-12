@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Inbox - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="fas fa-inbox"></i> Inbox</h1>
+            <a href="{% url 'messaging:send_message' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-envelope"></i> Send Message
+            </a>
+            <a href="{% url 'messaging:chat_list' %}" class="btn btn-info mt-3">
+                <i class="fas fa-comments"></i> Go to Chats
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            {% if messages %}
+                <div class="list-group">
+                    {% for message in messages %}
+                        <a href="{% url 'messaging:message_detail' message.id %}" class="list-group-item list-group-item-action {% if not message.read %}active{% endif %}">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ message.sender.get_full_name|default:message.sender.username }}</h6>
+                                <small>{{ message.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-1"><strong>{{ message.subject }}</strong></p>
+                            <small class="text-muted">{{ message.message|truncatewords:15 }}</small>
+                            {% if not message.read %}
+                                <span class="badge bg-primary float-end">New</span>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No messages yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if messages.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ messages.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+                {% for num in messages.paginator.page_range %}
+                    <li class="page-item {% if messages.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if messages.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ messages.next_page_number }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

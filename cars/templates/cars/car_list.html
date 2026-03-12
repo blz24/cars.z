@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Cars - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="fas fa-car"></i> Cars for Sale</h1>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="get" class="card p-4">
+                <h5 class="mb-3">Search & Filter</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        {{ form.search }}
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        {{ form.brand }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        {{ form.min_price }}
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        {{ form.max_price }}
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        {{ form.year }}
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        {{ form.condition }}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Car Button -->
+    {% if user.is_authenticated and user.profile.user_type in 'seller|spare_parts_vendor' %}
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <a href="{% url 'cars:add_car' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add New Car
+                </a>
+                <a href="{% url 'cars:my_cars' %}" class="btn btn-info">
+                    <i class="fas fa-list"></i> My Cars
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Cars List -->
+    <div class="row">
+        {% for car in cars %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card">
+                    <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ car.year }} {{ car.brand }} {{ car.model }}</h5>
+                        <p class="card-text text-muted">{{ car.name|truncatewords:10 }}</p>
+                        <div class="mb-2">
+                            <span class="badge bg-primary">{{ car.get_condition_display }}</span>
+                        </div>
+                        <p class="card-text">
+                            <strong>Price:</strong> ${{ car.price|floatformat:2 }}<br>
+                            <strong>Location:</strong> {{ car.location }}
+                        </p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'cars:car_detail' car.id %}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'cars:toggle_favorite' car.id %}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-heart"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No cars found. Try adjusting your search filters.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if cars.has_other_pages %}
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if cars.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cars.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in cars.paginator.page_range %}
+                            {% if cars.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if cars.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cars.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cars.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

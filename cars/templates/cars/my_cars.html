@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}My Cars - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="fas fa-list"></i> My Cars</h1>
+            <a href="{% url 'cars:add_car' %}" class="btn btn-success mt-3">
+                <i class="fas fa-plus"></i> Add New Car
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for car in cars %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card">
+                    <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ car.year }} {{ car.brand }} {{ car.model }}</h5>
+                        <p class="card-text">${{ car.price|floatformat:2 }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'cars:car_detail' car.id %}" class="btn btn-primary btn-sm flex-grow-1">View</a>
+                            <a href="{% url 'cars:edit_car' car.id %}" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="{% url 'cars:delete_car' car.id %}" class="btn btn-danger btn-sm">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-md-12">
+                <div class="alert alert-info">
+                    You haven't added any cars yet. <a href="{% url 'cars:add_car' %}">Add one now!</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if cars.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if cars.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ cars.previous_page_number }}">Previous</a>
+                    </li>
+                {% endif %}
+                {% for num in cars.paginator.page_range %}
+                    <li class="page-item {% if cars.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if cars.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ cars.next_page_number }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

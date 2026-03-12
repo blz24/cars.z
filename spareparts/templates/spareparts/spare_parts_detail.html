@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ part.name }} - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <img src="{{ part.image.url }}" class="card-img-top" alt="{{ part.name }}" style="height: 400px; object-fit: cover;">
+                <div class="card-body">
+                    <h2 class="card-title">{{ part.name }}</h2>
+                    <p class="card-text text-muted">Brand: {{ part.brand }}</p>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-primary">{{ part.get_category_display }}</span>
+                        {% if part.stock > 0 %}
+                            <span class="badge bg-success">In Stock ({{ part.stock }})</span>
+                        {% else %}
+                            <span class="badge bg-danger">Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <h4 class="text-secondary-custom">${{ part.price|floatformat:2 }}</h4>
+                        <p><strong>Category:</strong> {{ part.get_category_display }}</p>
+                        <p><strong>Location:</strong> {{ part.location }}</p>
+                    </div>
+
+                    <h5>Description</h5>
+                    <p>{{ part.description }}</p>
+
+                    {% if user.is_authenticated %}
+                        {% if user == part.vendor %}
+                            <a href="{% url 'spareparts:edit_spare_part' part.id %}" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'spareparts:delete_spare_part' part.id %}" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        {% else %}
+                            <a href="{% url 'messaging:send_message_to_user' part.vendor.id %}" class="btn btn-primary">
+                                <i class="fas fa-message"></i> Contact Vendor
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Login to Contact
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Vendor Info -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Vendor Information</h5>
+                    <p><strong>Name:</strong> {{ part.vendor.get_full_name|default:part.vendor.username }}</p>
+                    {% if part.contact_phone %}
+                        <p><strong>Phone:</strong> <a href="tel:{{ part.contact_phone }}">{{ part.contact_phone }}</a></p>
+                    {% endif %}
+                    {% if part.contact_email %}
+                        <p><strong>Email:</strong> <a href="mailto:{{ part.contact_email }}">{{ part.contact_email }}</a></p>
+                    {% endif %}
+                    <p><strong>Location:</strong> {{ part.location }}</p>
+                    
+                    {% if shop %}
+                        <hr>
+                        <h6>Shop</h6>
+                        <p class="mb-1">{{ shop.shop_name }}</p>
+                        <a href="{% url 'spareparts:shop_detail' shop.id %}" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-store"></i> Visit Shop
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
