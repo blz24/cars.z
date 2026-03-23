@@ -17,7 +17,7 @@
                     <img src="{{ favorite.car.image.url }}" class="card-img-top" alt="{{ favorite.car.name }}">
                     <div class="card-body">
                         <h5 class="card-title">{{ favorite.car.year }} {{ favorite.car.brand }} {{ favorite.car.model }}</h5>
-                        <p class="card-text">${{ favorite.car.price|floatformat:2 }}</p>
+                        <p class="card-text">KES {{ favorite.car.price|floatformat:2 }}</p>
                         <p class="card-text text-muted">{{ favorite.car.location }}</p>
                         <div class="d-flex gap-2">
                             <a href="{% url 'cars:car_detail' favorite.car.id %}" class="btn btn-primary btn-sm flex-grow-1">View</a>

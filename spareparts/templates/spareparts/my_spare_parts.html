@@ -21,7 +21,7 @@
                     <div class="card-body">
                         <h5 class="card-title">{{ part.name }}</h5>
                         <p class="card-text text-muted">{{ part.brand }}</p>
-                        <p class="card-text">${{ part.price|floatformat:2 }}</p>
+                        <p class="card-text">KES {{ part.price|floatformat:2 }}</p>
                         <div class="d-flex gap-2">
                             <a href="{% url 'spareparts:spare_parts_detail' part.id %}" class="btn btn-primary btn-sm flex-grow-1">View</a>
                             <a href="{% url 'spareparts:edit_spare_part' part.id %}" class="btn btn-warning btn-sm">Edit</a>

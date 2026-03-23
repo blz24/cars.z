@@ -22,7 +22,7 @@
                     </div>
 
                     <div class="mb-4 p-3 bg-light rounded">
-                        <h4 class="text-secondary-custom">${{ part.price|floatformat:2 }}</h4>
+                        <h4 class="text-secondary-custom">KES {{ part.price|floatformat:2 }}</h4>
                         <p><strong>Category:</strong> {{ part.get_category_display }}</p>
                         <p><strong>Location:</strong> {{ part.location }}</p>
                     </div>
@@ -39,8 +39,16 @@
                                 <i class="fas fa-trash"></i> Delete
                             </a>
                         {% else %}
-                            <a href="{% url 'messaging:send_message_to_user' part.vendor.id %}" class="btn btn-primary">
-                                <i class="fas fa-message"></i> Contact Vendor
+                            {% if user.profile.user_type == 'buyer' %}
+                                <a href="{% url 'payments:buy_spare_part' part.id %}" class="btn btn-success">
+                                    <i class="fas fa-wallet"></i> Buy
+                                </a>
+                                <a href="{% url 'payments:add_to_cart_spare_part' part.id %}" class="btn btn-outline-success ms-2">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'messaging:start_chat' part.vendor.id %}" class="btn btn-primary">
+                                <i class="fas fa-comments"></i> Chat Vendor
                             </a>
                         {% endif %}
                     {% else %}

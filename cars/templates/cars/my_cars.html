@@ -20,7 +20,7 @@
                     <img src="{{ car.image.url }}" class="card-img-top" alt="{{ car.name }}">
                     <div class="card-body">
                         <h5 class="card-title">{{ car.year }} {{ car.brand }} {{ car.model }}</h5>
-                        <p class="card-text">${{ car.price|floatformat:2 }}</p>
+                            <p class="card-text">KES {{ car.price|floatformat:2 }}</p>
                         <div class="d-flex gap-2">
                             <a href="{% url 'cars:car_detail' car.id %}" class="btn btn-primary btn-sm flex-grow-1">View</a>
                             <a href="{% url 'cars:edit_car' car.id %}" class="btn btn-warning btn-sm">Edit</a>

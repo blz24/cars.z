@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <h1><i class="fas fa-receipt"></i> My Orders</h1>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12">
+      {% if orders %}
+        <div class="list-group">
+          {% for order in orders %}
+            <a href="{% url 'payments:order_detail' order.id %}" class="list-group-item list-group-item-action">
+              <div class="d-flex w-100 justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">Order #{{ order.id }}</h6>
+                  <small class="text-muted">
+                    {% if order.item_type == 'car' and order.car %}
+                      {{ order.car.year }} {{ order.car.brand }} {{ order.car.model }}
+                    {% elif order.item_type == 'spare_part' and order.spare_part %}
+                      {{ order.spare_part.name }} (Qty {{ order.quantity }})
+                    {% else %}
+                      Item
+                    {% endif %}
+                  </small>
+                </div>
+                <span class="badge bg-primary">{{ order.get_status_display }}</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i> No orders yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -71,7 +71,7 @@
                             <span class="badge bg-primary">{{ car.get_condition_display }}</span>
                         </div>
                         <p class="card-text">
-                            <strong>Price:</strong> ${{ car.price|floatformat:2 }}<br>
+                            <strong>Price:</strong> KES {{ car.price|floatformat:2 }}<br>
                             <strong>Location:</strong> {{ car.location }}
                         </p>
                         <div class="d-flex gap-2">

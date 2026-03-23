@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Buy Spare Parts - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row">
+    <div class="col-md-7">
+      <div class="card">
+        <img src="{{ part.image.url }}" class="card-img-top" alt="{{ part.name }}" style="height: 300px; object-fit: cover;">
+        <div class="card-body">
+          <h2 class="card-title">{{ part.name }}</h2>
+          <p class="text-muted mb-2">Brand: {{ part.brand }}</p>
+
+          <div class="mb-3 p-3 bg-light rounded">
+            <h4 class="text-secondary-custom mb-2">Unit Price: KES {{ part.price|floatformat:2 }}</h4>
+            <p class="mb-1"><strong>Category:</strong> {{ part.get_category_display }}</p>
+            <p class="mb-1"><strong>Location:</strong> {{ part.location }}</p>
+            <p class="mb-0"><strong>In Stock:</strong> {{ part.stock }}</p>
+          </div>
+
+          <hr>
+          <p class="mb-1"><strong>Vendor:</strong> {{ part.vendor.get_full_name|default:part.vendor.username }}</p>
+          {% if part.vendor.profile.phone %}
+            <p class="mb-0"><strong>Vendor Phone:</strong> {{ part.vendor.profile.phone }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card">
+        <div class="card-body">
+          <h4 class="mb-3">Pay with Daraja (STK Push)</h4>
+          <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+              <i class="fas fa-mobile-alt"></i> Pay Now
+            </button>
+          </form>
+
+          <div class="alert alert-info mt-3">
+            <strong>Note:</strong> We reserve the selected quantity while you complete payment.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

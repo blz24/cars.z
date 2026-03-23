@@ -19,7 +19,7 @@
                     </div>
 
                     <div class="mb-4 p-3 bg-light rounded">
-                        <h4 class="text-secondary-custom">${{ car.price|floatformat:2 }}</h4>
+                        <h4 class="text-secondary-custom">KES {{ car.price|floatformat:2 }}</h4>
                         <p><strong>Location:</strong> {{ car.location }}</p>
                         <p><strong>Year:</strong> {{ car.year }}</p>
                         <p><strong>Condition:</strong> {{ car.get_condition_display }}</p>
@@ -38,8 +38,16 @@
                                     <i class="fas fa-trash"></i> Delete Car
                                 </a>
                             {% else %}
-                                <a href="{% url 'messaging:send_message_to_user' car.seller.id %}" class="btn btn-primary">
-                                    <i class="fas fa-message"></i> Contact Seller
+                                {% if user.profile.user_type == 'buyer' %}
+                                    <a href="{% url 'payments:buy_car' car.id %}" class="btn btn-success">
+                                        <i class="fas fa-wallet"></i> Buy
+                                    </a>
+                                    <a href="{% url 'payments:add_to_cart_car' car.id %}" class="btn btn-outline-success ms-2">
+                                        <i class="fas fa-cart-plus"></i> Add to Cart
+                                    </a>
+                                {% endif %}
+                                <a href="{% url 'messaging:start_chat' car.seller.id %}" class="btn btn-primary">
+                                    <i class="fas fa-comments"></i> Chat Seller
                                 </a>
                                 <a href="{% url 'cars:toggle_favorite' car.id %}" class="btn btn-warning">
                                     {% if is_favorite %}

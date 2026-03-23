@@ -44,8 +44,8 @@
                     <p>{{ mechanic.services_offered }}</p>
 
                     {% if user.is_authenticated and user != mechanic.user %}
-                        <a href="{% url 'messaging:send_message_to_user' mechanic.user.id %}" class="btn btn-primary">
-                            <i class="fas fa-message"></i> Send Message
+                        <a href="{% url 'messaging:start_chat' mechanic.user.id %}" class="btn btn-primary">
+                            <i class="fas fa-comments"></i> Chat
                         </a>
                     {% endif %}
                 </div>

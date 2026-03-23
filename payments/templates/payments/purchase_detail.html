@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase #{{ purchase.id }} - AutoConnect{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title mb-3">Purchase #{{ purchase.id }}</h2>
+          <p class="mb-1">
+            <strong>Status:</strong> <span class="badge bg-primary">{{ purchase.get_status_display }}</span>
+          </p>
+          <p class="mb-3">
+            <strong>Total:</strong> KES {{ purchase.total_amount|floatformat:2 }}
+          </p>
+
+          <h5 class="mb-3">Items</h5>
+          <div class="list-group">
+            {% for item in purchase.items.all %}
+              <div class="list-group-item">
+                {% if item.item_type == 'car' and item.car %}
+                  <strong>Car:</strong> {{ item.car.year }} {{ item.car.brand }} {{ item.car.model }}
+                  <div class="text-muted">Price: KES {{ item.unit_price|floatformat:2 }}</div>
+                {% elif item.item_type == 'spare_part' and item.spare_part %}
+                  <strong>Spare Part:</strong> {{ item.spare_part.brand }} {{ item.spare_part.name }}
+                  <div class="text-muted">Qty: {{ item.quantity }} | Unit: KES {{ item.unit_price|floatformat:2 }}</div>
+                {% else %}
+                  <strong>Item</strong>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Payment</h5>
+          {% if payment %}
+            <p class="mb-1"><strong>Checkout Request ID:</strong> {{ payment.checkout_request_id }}</p>
+            <p class="mb-1"><strong>Result Code:</strong> {{ payment.result_code|default:"-" }}</p>
+            <p class="mb-0"><strong>Result Desc:</strong> {{ payment.result_desc|default:"-" }}</p>
+          {% else %}
+            <p class="text-muted mb-0">Payment not initiated yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <a href="{% url 'payments:cart_detail' %}" class="btn btn-secondary w-100 mb-2">
+        <i class="fas fa-shopping-cart"></i> Back to Cart
+      </a>
+      <a href="{% url 'messaging:chat_list' %}" class="btn btn-primary w-100">
+        <i class="fas fa-comments"></i> Go to Chats
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -12,6 +12,7 @@ urlpatterns = [
     path('mechanics/', include('mechanics.urls')),
     path('spareparts/', include('spareparts.urls')),
     path('messages/', include('messaging.urls')),
+    path('payments/', include('payments.urls')),
 ]
 
 if settings.DEBUG:

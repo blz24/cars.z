@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from .models import Message, Conversation, ChatMessage
 from .forms import MessageForm, ChatMessageForm
 
+ALLOWED_USER_TYPES = {'buyer', 'mechanic', 'seller', 'spare_parts_vendor'}
 
 @login_required(login_url='accounts:login')
 def inbox(request):
@@ -42,7 +43,7 @@ def send_message(request, user_id=None):
         form = MessageForm()
     
     # Get all users except the current user
-    users = User.objects.exclude(pk=request.user.pk)
+    users = User.objects.filter(profile__user_type__in=ALLOWED_USER_TYPES).exclude(pk=request.user.pk)
     
     context = {
         'form': form,
@@ -88,7 +89,7 @@ def delete_message(request, pk):
 
 @login_required(login_url='accounts:login')
 def chat_list(request):
-    conversations = request.user.conversations.all()
+    conversations = request.user.conversations.all().prefetch_related('participants', 'messages')
     paginator = Paginator(conversations, 20)
     page_number = request.GET.get('page')
     conversations = paginator.get_page(page_number)
@@ -106,14 +107,22 @@ def start_chat(request, user_id):
     if request.user == other_user:
         messages.error(request, 'You cannot start a chat with yourself.')
         return redirect('messaging:chat_list')
+
+    # Ensure only the defined user roles can chat.
+    if not hasattr(request.user, 'profile') or request.user.profile.user_type not in ALLOWED_USER_TYPES:
+        messages.error(request, 'Your account is not allowed to start chats.')
+        return redirect('messaging:chat_list')
+    if not hasattr(other_user, 'profile') or other_user.profile.user_type not in ALLOWED_USER_TYPES:
+        messages.error(request, 'This user is not allowed to receive chats.')
+        return redirect('messaging:chat_list')
     
     # Find or create conversation
-    conversation = None
-    for conv in request.user.conversations.all():
-        if other_user in conv.participants.all():
-            conversation = conv
-            break
-    
+    conversation = (
+        Conversation.objects.filter(participants=request.user)
+        .filter(participants=other_user)
+        .distinct()
+        .first()
+    )
     if not conversation:
         conversation = Conversation.objects.create()
         conversation.participants.add(request.user, other_user)

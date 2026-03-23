@@ -282,6 +282,11 @@
                                 <li><a class="dropdown-item" href="{% url 'cars:my_favorites' %}">My Favorites</a></li>
                                 <li><a class="dropdown-item" href="{% url 'messaging:inbox' %}">Messages</a></li>
                                 <li><a class="dropdown-item" href="{% url 'messaging:chat_list' %}">Chat</a></li>
+                                {% if user.profile.user_type == 'buyer' %}
+                                    <li><a class="dropdown-item" href="{% url 'payments:cart_detail' %}">Cart</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'payments:my_purchases' %}">My Purchases</a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{% url 'payments:my_orders' %}">My Orders</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="{% url 'accounts:logout' %}">Logout</a></li>
                             </ul>

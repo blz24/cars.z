@@ -38,7 +38,7 @@
                         <div class="mb-3 pb-3 border-bottom">
                             <p class="mb-1"><strong>{{ part.name }}</strong></p>
                             <p class="mb-1 text-muted">{{ part.brand }}</p>
-                            <p class="mb-0">${{ part.price|floatformat:2 }}</p>
+                            <p class="mb-0">KES {{ part.price|floatformat:2 }}</p>
                         </div>
                     {% empty %}
                         <p class="text-muted">No products yet.</p>

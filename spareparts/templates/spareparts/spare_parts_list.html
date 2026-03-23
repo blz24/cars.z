@@ -76,7 +76,7 @@
                             {% endif %}
                         </div>
                         <p class="card-text">
-                            <strong>Price:</strong> ${{ part.price|floatformat:2 }}<br>
+                            <strong>Price:</strong> KES {{ part.price|floatformat:2 }}<br>
                             <strong>Location:</strong> {{ part.location }}
                         </p>
                         <a href="{% url 'spareparts:spare_parts_detail' part.id %}" class="btn btn-primary btn-sm w-100">

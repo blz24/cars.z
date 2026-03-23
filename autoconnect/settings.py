@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'mechanics.apps.MechanicsConfig',
     'spareparts.apps.SparepartsConfig',
     'messaging.apps.MessagingConfig',
+    'payments.apps.PaymentsConfig',
 ]
 
 MIDDLEWARE = [
@@ -116,3 +117,32 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+
+# -----------------------------------------------------------------------------
+# Daraja (M-Pesa) STK Push Settings
+# -----------------------------------------------------------------------------
+# Fill these in using your Daraja developer credentials.
+# Daraja will call your callback URL with the STK Push result.
+#
+# TIP: For local development you usually need an HTTPS tunnel (e.g. ngrok)
+# so Daraja can reach your callback URL.
+
+DARAJA_ENVIRONMENT = 'sandbox'  # 'sandbox' or 'production'
+
+# Sandbox/production base URLs (usually no need to change)
+DARAJA_SANDBOX_BASE_URL = 'https://sandbox.safaricom.co.ke'
+DARAJA_PRODUCTION_BASE_URL = 'https://api.safaricom.co.ke'
+
+# Credentials from Daraja -> My Apps
+DARAJA_CONSUMER_KEY = ''
+DARAJA_CONSUMER_SECRET = ''
+DARAJA_PASSKEY = ''
+DARAJA_SHORTCODE = ''  # e.g. 174379 (sandbox example)
+
+# Where Daraja should POST callback payloads after STK push completion
+DARAJA_CALLBACK_URL = ''  # e.g. 'https://your-domain.com/payments/daraja/callback/'
+
+# Typical values:
+# - 'CustomerBuyGoodsOnline' (common for e-commerce STK push)
+# - 'CustomerPayBillOnline' (use PayBill integration)
+DARAJA_TRANSACTION_TYPE = 'CustomerBuyGoodsOnline'
